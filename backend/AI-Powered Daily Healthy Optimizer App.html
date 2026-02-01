@@ -1,0 +1,953 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daily Healthy Optimizer | AI Wellness Assistant</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #10B981;
+            --primary-dark: #059669;
+            --secondary: #3B82F6;
+            --accent: #8B5CF6;
+            --light: #F9FAFB;
+            --dark: #1F2937;
+            --gray: #6B7280;
+            --warning: #F59E0B;
+            --danger: #EF4444;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            color: var(--dark);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 0;
+            margin-bottom: 30px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo i {
+            font-size: 2.5rem;
+            color: var(--primary);
+        }
+
+        .logo h1 {
+            font-size: 2rem;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .logo span {
+            color: var(--primary);
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            background: white;
+            padding: 10px 20px;
+            border-radius: 50px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        }
+
+        .user-avatar {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            grid-template-rows: auto;
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.06);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .card-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .card-title i {
+            margin-right: 10px;
+            color: var(--primary);
+        }
+
+        .ai-badge {
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            color: white;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        /* Health Summary */
+        .health-summary {
+            grid-column: span 4;
+        }
+
+        .health-stats {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .stat-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            background: var(--light);
+            border-radius: 15px;
+        }
+
+        .stat-info h3 {
+            font-size: 0.9rem;
+            color: var(--gray);
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--dark);
+        }
+
+        .stat-change {
+            font-size: 0.8rem;
+            padding: 4px 10px;
+            border-radius: 15px;
+        }
+
+        .positive {
+            background: rgba(16, 185, 129, 0.15);
+            color: var(--primary);
+        }
+
+        /* Meal Planner */
+        .meal-planner {
+            grid-column: span 5;
+        }
+
+        .meal-tabs {
+            display: flex;
+            border-bottom: 2px solid var(--light);
+            margin-bottom: 20px;
+        }
+
+        .meal-tab {
+            padding: 10px 20px;
+            cursor: pointer;
+            font-weight: 500;
+            color: var(--gray);
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .meal-tab.active {
+            color: var(--primary);
+            border-bottom: 3px solid var(--primary);
+        }
+
+        .meal-item {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            background: var(--light);
+            border-radius: 15px;
+            margin-bottom: 15px;
+        }
+
+        .meal-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.3rem;
+            margin-right: 15px;
+        }
+
+        .meal-details h4 {
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .meal-macros {
+            display: flex;
+            gap: 15px;
+            font-size: 0.85rem;
+            color: var(--gray);
+        }
+
+        .meal-calories {
+            margin-left: auto;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        /* AI Assistant */
+        .ai-assistant {
+            grid-column: span 3;
+        }
+
+        .ai-message {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .ai-message:after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 30px;
+            width: 0;
+            height: 0;
+            border-left: 10px solid transparent;
+            border-right: 10px solid transparent;
+            border-top: 10px solid var(--secondary);
+        }
+
+        .ai-input {
+            display: flex;
+            margin-top: 20px;
+        }
+
+        .ai-input input {
+            flex: 1;
+            padding: 15px;
+            border: 2px solid var(--light);
+            border-radius: 15px 0 0 15px;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .ai-input button {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            border: none;
+            padding: 0 25px;
+            border-radius: 0 15px 15px 0;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .ai-input button:hover {
+            opacity: 0.9;
+        }
+
+        /* Activity Tracker */
+        .activity-tracker {
+            grid-column: span 7;
+        }
+
+        .activity-chart {
+            height: 300px;
+            margin-top: 20px;
+        }
+
+        /* Nutrition Insights */
+        .nutrition-insights {
+            grid-column: span 5;
+        }
+
+        .nutrient-progress {
+            margin-top: 20px;
+        }
+
+        .progress-item {
+            margin-bottom: 20px;
+        }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+
+        .progress-bar {
+            height: 10px;
+            background: var(--light);
+            border-radius: 5px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            border-radius: 5px;
+        }
+
+        .carbs {
+            width: 45%;
+            background: var(--primary);
+        }
+
+        .protein {
+            width: 30%;
+            background: var(--secondary);
+        }
+
+        .fat {
+            width: 25%;
+            background: var(--accent);
+        }
+
+        /* Water & Sleep */
+        .water-sleep {
+            grid-column: span 6;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+        }
+
+        .water-tracker, .sleep-tracker {
+            grid-column: span 1;
+        }
+
+        .water-glasses {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+        }
+
+        .glass {
+            width: 40px;
+            height: 60px;
+            border: 3px solid var(--primary);
+            border-radius: 0 0 10px 10px;
+            position: relative;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .glass.filled {
+            background: linear-gradient(to top, var(--primary), var(--secondary));
+        }
+
+        .sleep-stats {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        .sleep-time {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        /* Goals & Recommendations */
+        .goals {
+            grid-column: span 6;
+        }
+
+        .goal-item {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            background: var(--light);
+            border-radius: 15px;
+            margin-bottom: 15px;
+        }
+
+        .goal-check {
+            width: 25px;
+            height: 25px;
+            border: 2px solid var(--primary);
+            border-radius: 50%;
+            margin-right: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        .goal-check.checked {
+            background: var(--primary);
+            color: white;
+        }
+
+        /* Quick Actions */
+        .quick-actions {
+            grid-column: span 12;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .action-btn {
+            flex: 1;
+            min-width: 150px;
+            background: white;
+            border: none;
+            padding: 20px;
+            border-radius: 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .action-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .action-btn i {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            color: var(--primary);
+        }
+
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .dashboard {
+                grid-template-columns: repeat(6, 1fr);
+            }
+            
+            .health-summary, .meal-planner, .ai-assistant, .activity-tracker, .nutrition-insights, .water-sleep, .goals {
+                grid-column: span 6;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+            
+            .health-summary, .meal-planner, .ai-assistant, .activity-tracker, .nutrition-insights, .water-sleep, .goals {
+                grid-column: span 1;
+            }
+            
+            .water-sleep {
+                grid-template-columns: 1fr;
+                gap: 25px;
+            }
+            
+            header {
+                flex-direction: column;
+                gap: 20px;
+            }
+            
+            .user-profile {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <i class="fas fa-heartbeat"></i>
+                <h1>Daily Healthy <span>Optimizer</span></h1>
+                <span class="ai-badge">AI-Powered</span>
+            </div>
+            <div class="user-profile">
+                <div class="user-avatar">JS</div>
+                <div class="user-info">
+                    <h3>John Smith</h3>
+                    <p>Health Score: <strong>87/100</strong></p>
+                </div>
+                <i class="fas fa-chevron-down"></i>
+            </div>
+        </header>
+
+        <main class="dashboard">
+            <!-- Health Summary -->
+            <section class="card health-summary">
+                <div class="card-header">
+                    <h2 class="card-title"><i class="fas fa-chart-line"></i> Health Summary</h2>
+                    <span class="ai-badge">AI Analysis</span>
+                </div>
+                <div class="health-stats">
+                    <div class="stat-item">
+                        <div class="stat-info">
+                            <h3>Calories Today</h3>
+                            <div class="stat-value">1,850</div>
+                        </div>
+                        <div class="stat-change positive">-12% from yesterday</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-info">
+                            <h3>Active Minutes</h3>
+                            <div class="stat-value">45</div>
+                        </div>
+                        <div class="stat-change positive">+8% from avg</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-info">
+                            <h3>Sleep Quality</h3>
+                            <div class="stat-value">82%</div>
+                        </div>
+                        <div class="stat-change positive">Good</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-info">
+                            <h3>Hydration</h3>
+                            <div class="stat-value">6/8 glasses</div>
+                        </div>
+                        <div class="stat-change positive">On track</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Meal Planner -->
+            <section class="card meal-planner">
+                <div class="card-header">
+                    <h2 class="card-title"><i class="fas fa-utensils"></i> AI Meal Planner</h2>
+                    <span class="ai-badge">Personalized</span>
+                </div>
+                <div class="meal-tabs">
+                    <div class="meal-tab active">Breakfast</div>
+                    <div class="meal-tab">Lunch</div>
+                    <div class="meal-tab">Dinner</div>
+                    <div class="meal-tab">Snacks</div>
+                </div>
+                <div class="meal-list">
+                    <div class="meal-item">
+                        <div class="meal-icon">
+                            <i class="fas fa-egg"></i>
+                        </div>
+                        <div class="meal-details">
+                            <h4>Avocado & Egg Toast</h4>
+                            <div class="meal-macros">
+                                <span>Carbs: 35g</span>
+                                <span>Protein: 18g</span>
+                                <span>Fat: 22g</span>
+                            </div>
+                        </div>
+                        <div class="meal-calories">420 kcal</div>
+                    </div>
+                    <div class="meal-item">
+                        <div class="meal-icon">
+                            <i class="fas fa-apple-alt"></i>
+                        </div>
+                        <div class="meal-details">
+                            <h4>Greek Yogurt with Berries</h4>
+                            <div class="meal-macros">
+                                <span>Carbs: 28g</span>
+                                <span>Protein: 24g</span>
+                                <span>Fat: 8g</span>
+                            </div>
+                        </div>
+                        <div class="meal-calories">310 kcal</div>
+                    </div>
+                    <div class="meal-item">
+                        <div class="meal-icon">
+                            <i class="fas fa-coffee"></i>
+                        </div>
+                        <div class="meal-details">
+                            <h4>Green Smoothie</h4>
+                            <div class="meal-macros">
+                                <span>Carbs: 42g</span>
+                                <span>Protein: 12g</span>
+                                <span>Fat: 5g</span>
+                            </div>
+                        </div>
+                        <div class="meal-calories">240 kcal</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- AI Assistant -->
+            <section class="card ai-assistant">
+                <div class="card-header">
+                    <h2 class="card-title"><i class="fas fa-robot"></i> Health AI</h2>
+                    <span class="ai-badge">Active</span>
+                </div>
+                <div class="ai-message">
+                    <p>Hello John! I noticed you had a light dinner yesterday. Would you like me to adjust your meal plan to include more protein today?</p>
+                </div>
+                <div class="ai-input">
+                    <input type="text" placeholder="Ask your health AI assistant...">
+                    <button><i class="fas fa-paper-plane"></i></button>
+                </div>
+            </section>
+
+            <!-- Activity Tracker -->
+            <section class="card activity-tracker">
+                <div class="card-header">
+                    <h2 class="card-title"><i class="fas fa-running"></i> Activity Tracker</h2>
+                    <span class="ai-badge">Weekly Analysis</span>
+                </div>
+                <div class="activity-chart">
+                    <canvas id="activityChart"></canvas>
+                </div>
+            </section>
+
+            <!-- Nutrition Insights -->
+            <section class="card nutrition-insights">
+                <div class="card-header">
+                    <h2 class="card-title"><i class="fas fa-chart-pie"></i> Nutrition Insights</h2>
+                    <span class="ai-badge">AI Optimized</span>
+                </div>
+                <div class="nutrient-progress">
+                    <div class="progress-item">
+                        <div class="progress-header">
+                            <span>Carbohydrates</span>
+                            <span>45%</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill carbs"></div>
+                        </div>
+                    </div>
+                    <div class="progress-item">
+                        <div class="progress-header">
+                            <span>Protein</span>
+                            <span>30%</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill protein"></div>
+                        </div>
+                    </div>
+                    <div class="progress-item">
+                        <div class="progress-header">
+                            <span>Healthy Fats</span>
+                            <span>25%</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill fat"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Water & Sleep Trackers -->
+            <section class="water-sleep">
+                <div class="card water-tracker">
+                    <div class="card-header">
+                        <h2 class="card-title"><i class="fas fa-tint"></i> Water Tracker</h2>
+                    </div>
+                    <div class="water-glasses">
+                        <div class="glass filled"></div>
+                        <div class="glass filled"></div>
+                        <div class="glass filled"></div>
+                        <div class="glass filled"></div>
+                        <div class="glass filled"></div>
+                        <div class="glass filled"></div>
+                        <div class="glass"></div>
+                        <div class="glass"></div>
+                    </div>
+                </div>
+                <div class="card sleep-tracker">
+                    <div class="card-header">
+                        <h2 class="card-title"><i class="fas fa-moon"></i> Sleep Quality</h2>
+                    </div>
+                    <div class="sleep-stats">
+                        <div>
+                            <div class="sleep-time">7h 42m</div>
+                            <p>Duration</p>
+                        </div>
+                        <div>
+                            <div class="sleep-time">82%</div>
+                            <p>Quality</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Goals & Recommendations -->
+            <section class="card goals">
+                <div class="card-header">
+                    <h2 class="card-title"><i class="fas fa-bullseye"></i> AI Health Goals</h2>
+                    <span class="ai-badge">Weekly</span>
+                </div>
+                <div class="goal-list">
+                    <div class="goal-item">
+                        <div class="goal-check checked"><i class="fas fa-check"></i></div>
+                        <div class="goal-details">
+                            <h4>Drink 8 glasses of water daily</h4>
+                            <p>Completed: 6/8 glasses today</p>
+                        </div>
+                    </div>
+                    <div class="goal-item">
+                        <div class="goal-check checked"><i class="fas fa-check"></i></div>
+                        <div class="goal-details">
+                            <h4>30 minutes of moderate exercise</h4>
+                            <p>Completed: 45 minutes today</p>
+                        </div>
+                    </div>
+                    <div class="goal-item">
+                        <div class="goal-check"><i class="fas fa-plus"></i></div>
+                        <div class="goal-details">
+                            <h4>Eat 5 servings of vegetables</h4>
+                            <p>Progress: 3/5 servings today</p>
+                        </div>
+                    </div>
+                    <div class="goal-item">
+                        <div class="goal-check"><i class="fas fa-plus"></i></div>
+                        <div class="goal-details">
+                            <h4>Limit sugar to 25g daily</h4>
+                            <p>Progress: 18g consumed today</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Quick Actions -->
+            <div class="quick-actions">
+                <button class="action-btn">
+                    <i class="fas fa-camera-food"></i>
+                    <span>Log Meal</span>
+                </button>
+                <button class="action-btn">
+                    <i class="fas fa-dumbbell"></i>
+                    <span>Add Workout</span>
+                </button>
+                <button class="action-btn">
+                    <i class="fas fa-prescription-bottle-alt"></i>
+                    <span>Medication</span>
+                </button>
+                <button class="action-btn">
+                    <i class="fas fa-weight"></i>
+                    <span>Weight Log</span>
+                </button>
+                <button class="action-btn">
+                    <i class="fas fa-calendar-plus"></i>
+                    <span>Plan Meal</span>
+                </button>
+                <button class="action-btn">
+                    <i class="fas fa-file-medical-alt"></i>
+                    <span>Health Report</span>
+                </button>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Initialize activity chart
+        const ctx = document.getElementById('activityChart').getContext('2d');
+        const activityChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                datasets: [{
+                    label: 'Steps',
+                    data: [8500, 10200, 7800, 11000, 9200, 12500, 9500],
+                    borderColor: '#10B981',
+                    backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                    tension: 0.4,
+                    fill: true
+                }, {
+                    label: 'Active Minutes',
+                    data: [35, 42, 30, 50, 38, 55, 45],
+                    borderColor: '#3B82F6',
+                    backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                    tension: 0.4,
+                    fill: true
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'top',
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: {
+                            drawBorder: false
+                        }
+                    },
+                    x: {
+                        grid: {
+                            display: false
+                        }
+                    }
+                }
+            }
+        });
+
+        // Meal tab switching
+        const mealTabs = document.querySelectorAll('.meal-tab');
+        mealTabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                mealTabs.forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+                
+                // In a real app, this would load different meal data
+                console.log(`Switched to ${tab.textContent} tab`);
+            });
+        });
+
+        // Water tracker interaction
+        const glasses = document.querySelectorAll('.glass');
+        glasses.forEach((glass, index) => {
+            glass.addEventListener('click', () => {
+                // Toggle filled state
+                glass.classList.toggle('filled');
+                
+                // Update hydration stat
+                const filledGlasses = document.querySelectorAll('.glass.filled').length;
+                document.querySelector('.stat-value:nth-child(3)').textContent = `${filledGlasses}/8 glasses`;
+                
+                // AI recommendation based on hydration
+                if (filledGlasses < 4) {
+                    document.querySelector('.ai-message p').textContent = 
+                    "I notice you're behind on hydration today. Try to drink at least 2 more glasses before noon!";
+                } else if (filledGlasses >= 8) {
+                    document.querySelector('.ai-message p').textContent = 
+                    "Great job on hydration today! You've met your water goal. Keep it up!";
+                }
+            });
+        });
+
+        // Goal checking
+        const goalChecks = document.querySelectorAll('.goal-check');
+        goalChecks.forEach(check => {
+            check.addEventListener('click', () => {
+                check.classList.toggle('checked');
+                
+                if (check.classList.contains('checked')) {
+                    check.innerHTML = '<i class="fas fa-check"></i>';
+                } else {
+                    check.innerHTML = '<i class="fas fa-plus"></i>';
+                }
+                
+                // Update health score
+                const checkedGoals = document.querySelectorAll('.goal-check.checked').length;
+                const healthScore = 70 + (checkedGoals * 5);
+                document.querySelector('.user-info strong').textContent = `${healthScore}/100`;
+            });
+        });
+
+        // AI Assistant input
+        const aiInput = document.querySelector('.ai-input input');
+        const aiButton = document.querySelector('.ai-input button');
+        
+        aiButton.addEventListener('click', askAI);
+        aiInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') askAI();
+        });
+        
+        function askAI() {
+            const question = aiInput.value.trim();
+            if (!question) return;
+            
+            // Mock AI responses
+            const responses = [
+                "Based on your activity today, I recommend a protein-rich dinner to support muscle recovery.",
+                "I notice you haven't logged any vegetables today. How about adding a side salad to your dinner?",
+                "Your sleep quality has improved 12% this week. Keep maintaining your bedtime routine!",
+                "Would you like me to adjust your meal plan for tomorrow based on your workout today?",
+                "Great job on meeting your step goal today! Consider adding 10 minutes of stretching."
+            ];
+            
+            const randomResponse = responses[Math.floor(Math.random() * responses.length)];
+            document.querySelector('.ai-message p').textContent = randomResponse;
+            aiInput.value = '';
+            
+            // Add to chat log in a real implementation
+        }
+
+        // Quick actions
+        const actionButtons = document.querySelectorAll('.action-btn');
+        actionButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                const action = button.querySelector('span').textContent;
+                alert(`Opening ${action} feature...`);
+                // In a real app, this would open the corresponding feature
+            });
+        });
+
+        // Simulate real-time updates
+        setInterval(() => {
+            // Randomly update calories
+            const calorieElement = document.querySelector('.stat-value:nth-child(1)');
+            const currentCalories = parseInt(calorieElement.textContent.replace(',', ''));
+            const change = Math.floor(Math.random() * 20) - 10; // -10 to +10
+            const newCalories = Math.max(1200, Math.min(2500, currentCalories + change));
+            calorieElement.textContent = newCalories.toLocaleString();
+            
+            // Update AI message occasionally
+            if (Math.random() > 0.7) {
+                const tips = [
+                    "Remember to stay hydrated during your afternoon slump!",
+                    "Your protein intake is on track for muscle maintenance.",
+                    "Consider a 5-minute stretch break to improve circulation.",
+                    "Your fiber intake is optimal today. Great job!"
+                ];
+                const randomTip = tips[Math.floor(Math.random() * tips.length)];
+                document.querySelector('.ai-message p').textContent = randomTip;
+            }
+        }, 10000); // Update every 10 seconds
+    </script>
+</body>
+</html>
