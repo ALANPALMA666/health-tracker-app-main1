@@ -1,12 +1,11 @@
 import express from 'express';
 import User from '../models/User.js';
 import { authenticate } from '../middleware/auth.js';
-import { validateDailyLog, handleValidationErrors } from '../middleware/validation.js';
 
 const router = express.Router();
 
 // Daily Logs
-router.post('/logs/daily', authenticate, validateDailyLog, handleValidationErrors, async (req, res) => {
+router.post('/logs/daily', authenticate, async (req, res) => {
     try {
         const logData = {
             ...req.body,
@@ -25,12 +24,6 @@ router.post('/logs/daily', authenticate, validateDailyLog, handleValidationError
 router.get('/logs/:date', authenticate, async (req, res) => {
     try {
         const date = req.params.date;
-        
-        // Validate date format
-        if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
-            return res.status(400).json({ error: 'Invalid date format. Use YYYY-MM-DD' });
-        }
-        
         const log = req.user.dailyLogs.find(log => 
             new Date(log.date).toISOString().split('T')[0] === date
         );
@@ -45,12 +38,6 @@ router.get('/logs/:date', authenticate, async (req, res) => {
 router.get('/meal-plans/:date', authenticate, async (req, res) => {
     try {
         const date = req.params.date;
-        
-        // Validate date format
-        if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
-            return res.status(400).json({ error: 'Invalid date format. Use YYYY-MM-DD' });
-        }
-        
         let mealPlan = req.user.mealPlans.find(plan => 
             new Date(plan.date).toISOString().split('T')[0] === date
         );
@@ -73,20 +60,21 @@ router.get('/meal-plans/:date', authenticate, async (req, res) => {
 });
 
 // AI Chat
-router.post('/ai/chat', authenticate, async (req, res) => {
+router.post('/ai/chat', async (req, res) => {
     try {
         const { message } = req.body;
         
-        // Validate message
-        if (!message || message.length > 500) {
-            return res.status(400).json({ error: 'Message must be 1-500 characters' });
+        if (!message) {
+            return res.status(400).json({ error: 'Message is required' });
         }
         
         const responses = [
-            `Based on your health data, I recommend staying hydrated and maintaining regular meals.`,
+            "Based on your health data, I recommend staying hydrated and maintaining regular meals.",
             "Consider adding more protein to your diet for better muscle recovery.",
             "Your activity level looks good! Keep up the consistent exercise routine.",
-            "Try to get 7-8 hours of sleep for optimal health benefits."
+            "Try to get 7-8 hours of sleep for optimal health benefits.",
+            "Remember to track your daily water intake - aim for 8 glasses per day.",
+            "Balanced nutrition is key - include fruits and vegetables in every meal."
         ];
         
         const response = responses[Math.floor(Math.random() * responses.length)];
