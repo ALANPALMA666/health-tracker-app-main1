@@ -3,4 +3,5 @@ node_modules/
 *.log
 .DS_Store
 dist/
-build/
+build/git add .
+git commit -m "Configure .gitignore for Node.js project"
